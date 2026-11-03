@@ -1,83 +1,65 @@
-<html>
-<body>
-<!--StartFragment--><h1 dir="ltr">A. Overview</h1>
+# A. Overview
 
-<h2 dir="ltr">Project Name</h2>
+## Project Name
 
-<p dir="ltr"><strong>ShiftCover</strong> (FlutterFlow project <code dir="ltr">shift-cover-t2hgk4</code>)</p>
+**ShiftCover** (FlutterFlow project `shift-cover-t2hgk4`)
 
-<h2 dir="ltr">Purpose</h2>
-
-<p dir="ltr">ShiftCover gives shift-based employees one place to find coverage for shifts they can't work. It replaces group chats, in-person asks, and one-off texts to managers with a single flow: post a shift, let a coworker claim it, and get manager approval.</p>
-
-<h3 dir="ltr">Goals and Objectives</h3>
-
-<div dir="ltr">
-Goal | Objective
--- | --
-Make finding coverage fast | An employee can post a coverage request from one short form
-Centralize communication | Coworkers see every open shift on one Open Shifts page instead of scattered group chats
-Keep managers in control | A claimed shift is not final until a manager approves it
-Ship a free, functional first version | Gather feedback from real users before choosing a monetization plan
-
-</div>
-
-<h2 dir="ltr" style="">Related Documents</h2>
-
-<ul dir="ltr" style="">
-<li><a href="https://docs.google.com/presentation/d/1ADrUhhQyTzpT_bx72dxTEwDKZOV9S75cWnAiP9jsA34/edit?usp=sharing">Business Plan presentation</a></li>
-<li><a href="https://github.com/dcdjr/ShiftCover/blob/main/docs/CONDUCT.md">Code of Conduct</a></li>
-<li><a href="https://github.com/dcdjr/ShiftCover/blob/main/docs/UserResearch.md">User Research Observations</a></li></ul><!--EndFragment-->
-</body>
-</html>A. Overview
-Project Name
-
-ShiftCover (FlutterFlow project shift-cover-t2hgk4)
-
-Purpose
+## Purpose
 
 ShiftCover gives shift-based employees one place to find coverage for shifts they can't work. It replaces group chats, in-person asks, and one-off texts to managers with a single flow: post a shift, let a coworker claim it, and get manager approval.
 
-Goals and Objectives
-Goal	Objective
-Make finding coverage fast	An employee can post a coverage request from one short form
-Centralize communication	Coworkers see every open shift on one Open Shifts page instead of scattered group chats
-Keep managers in control	A claimed shift is not final until a manager approves it
-Ship a free, functional first version	Gather feedback from real users before choosing a monetization plan
-Brief Description
+### Goals and Objectives
+
+| Goal | Objective |
+|---|---|
+| Make finding coverage fast | An employee can post a coverage request from one short form |
+| Centralize communication | Coworkers see every open shift on one Open Shifts page instead of scattered group chats |
+| Keep managers in control | A claimed shift is not final until a manager approves it |
+| Ship a free, functional first version | Gather feedback from real users before choosing a monetization plan |
+
+## Brief Description
 
 Our user research survey (72 respondents) found that 77.8% of shift workers need coverage at least once a month, and most rely on group chats (63.9%) or asking coworkers in person (55.6%). ShiftCover turns that informal process into a short, trackable workflow in a mobile app.
 
-Tagline: Reliable coverage, zero stress.
+**Tagline:** Reliable coverage, zero stress.
 
-Target Users
-[Hourly Employee Seeking Shift Coverage](https://docs.google.com/presentation/d/1e4B8--LWU-3wKy2wCM8kwU3-ZvmZSQSE9rA3AMgSQj8/edit?slide=id.p#slide=id.p)
-[Shift Lead / Assistant Manager](https://docs.google.com/presentation/d/1e4B8--LWU-3wKy2wCM8kwU3-ZvmZSQSE9rA3AMgSQj8/edit?slide=id.h4a99bbe93919750_0_61#slide=id.h4a99bbe93919750_0_61)
-[Small Business Owner, Oversees Staffing](https://docs.google.com/presentation/d/1e4B8--LWU-3wKy2wCM8kwU3-ZvmZSQSE9rA3AMgSQj8/edit?slide=id.h4a99bbe93919750_0_77#slide=id.h4a99bbe93919750_0_77)
-[Employees Looking to Pick Up Extra Shifts](https://docs.google.com/presentation/d/1e4B8--LWU-3wKy2wCM8kwU3-ZvmZSQSE9rA3AMgSQj8/edit?slide=id.h4a99bbe93919750_0_90#slide=id.h4a99bbe93919750_0_90)
-Main Features
-Feature	User Story	Where	Description
-Account creation	US1	Signup	Email and password sign up (8+ characters, must include a number)
-Log in and password reset	US1	Login	Email/password login and a "Forgot password?" reset email
-Profile setup	US1	ProfileSetup	First-time setup: display name, job role, optional profile photo
-Request coverage	US4 (Golden Path)	RequestCoverage	Post a shift with date, start and end time, job role, and a note
-Open shifts	US4	OpenShifts	Real-time list of coworkers' open requests, with Claim Shift
-My shifts	US4	MyShifts	Requests the user posted or claimed
-Request tracker	US4	RequestStatus	Status of a single request
-Manager approvals	US4	ManagerApprovals	Managers approve or reject claimed shifts
-Profile	US1	Profile	Edit name, job title, and photo; view workplace code; log out
-Technologies Used
-Layer	Technology
-Frontend	Flutter / Dart, built in FlutterFlow, with custom widgets and a custom action
-Navigation	go_router (generated by FlutterFlow)
-Authentication	Firebase Authentication (email/password)
-Database	Cloud Firestore
-File storage	Firebase Storage (profile photos)
-Server code	Cloud Functions for Firebase
-Analytics	Firebase Analytics
-Configuration	Firebase Remote Config
-Version control and planning	GitHub (repo, Issues, Project board, Wiki)
-Related Documents
-[Business Plan presentation](https://docs.google.com/presentation/d/1ADrUhhQyTzpT_bx72dxTEwDKZOV9S75cWnAiP9jsA34/edit?usp=sharing)
-[Code of Conduct](https://github.com/dcdjr/ShiftCover/blob/main/docs/CONDUCT.md)
-[User Research Observations](https://github.com/dcdjr/ShiftCover/blob/main/docs/UserResearch.md)
+### Target Users
+
+- [Hourly Employee Seeking Shift Coverage](https://docs.google.com/presentation/d/1e4B8--LWU-3wKy2wCM8kwU3-ZvmZSQSE9rA3AMgSQj8/edit?slide=id.p#slide=id.p)
+- [Shift Lead / Assistant Manager](https://docs.google.com/presentation/d/1e4B8--LWU-3wKy2wCM8kwU3-ZvmZSQSE9rA3AMgSQj8/edit?slide=id.h4a99bbe93919750_0_61#slide=id.h4a99bbe93919750_0_61)
+- [Small Business Owner, Oversees Staffing](https://docs.google.com/presentation/d/1e4B8--LWU-3wKy2wCM8kwU3-ZvmZSQSE9rA3AMgSQj8/edit?slide=id.h4a99bbe93919750_0_77#slide=id.h4a99bbe93919750_0_77)
+- [Employees Looking to Pick Up Extra Shifts](https://docs.google.com/presentation/d/1e4B8--LWU-3wKy2wCM8kwU3-ZvmZSQSE9rA3AMgSQj8/edit?slide=id.h4a99bbe93919750_0_90#slide=id.h4a99bbe93919750_0_90)
+
+## Main Features
+
+| Feature | User Story | Where | Description |
+|---|---|---|---|
+| Account creation | US1 | Signup | Email and password sign up (8+ characters, must include a number) |
+| Log in and password reset | US1 | Login | Email/password login and a "Forgot password?" reset email |
+| Profile setup | US1 | ProfileSetup | First-time setup: display name, job role, optional profile photo |
+| Request coverage | US4 (Golden Path) | RequestCoverage | Post a shift with date, start and end time, job role, and a note |
+| Open shifts | US4 | OpenShifts | Real-time list of coworkers' open requests, with **Claim Shift** |
+| My shifts | US4 | MyShifts | Requests the user posted or claimed |
+| Request tracker | US4 | RequestStatus | Status of a single request |
+| Manager approvals | US4 | ManagerApprovals | Managers approve or reject claimed shifts |
+| Profile | US1 | Profile | Edit name, job title, and photo; view workplace code; log out |
+
+## Technologies Used
+
+| Layer | Technology |
+|---|---|
+| Frontend | Flutter / Dart, built in **FlutterFlow**, with custom widgets and a custom action |
+| Navigation | `go_router` (generated by FlutterFlow) |
+| Authentication | Firebase Authentication (email/password) |
+| Database | Cloud Firestore |
+| File storage | Firebase Storage (profile photos) |
+| Server code | Cloud Functions for Firebase |
+| Analytics | Firebase Analytics |
+| Configuration | Firebase Remote Config |
+| Version control and planning | GitHub (repo, Issues, Project board, Wiki) |
+
+## Related Documents
+
+- [Business Plan presentation](https://docs.google.com/presentation/d/1ADrUhhQyTzpT_bx72dxTEwDKZOV9S75cWnAiP9jsA34/edit?usp=sharing)
+- [Code of Conduct](https://github.com/dcdjr/ShiftCover/blob/main/docs/CONDUCT.md)
+- [User Research Observations](https://github.com/dcdjr/ShiftCover/blob/main/docs/UserResearch.md)
