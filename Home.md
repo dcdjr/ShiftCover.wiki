@@ -1,41 +1,19 @@
-<html>
-<body>
-<!--StartFragment--><h1 dir="ltr">ShiftCover Developer Wiki</h1>
+# ShiftCover Developer Wiki
 
-<p dir="ltr">Developer documentation for <strong>ShiftCover</strong>, a mobile app that helps shift workers find coverage fast: post a shift, notify coworkers, and get manager approval in one place.</p>
+Developer documentation for **ShiftCover**, a mobile app that helps shift workers find coverage fast: post a shift, notify coworkers, and get manager approval in one place.
 
-<h2 dir="ltr">Pages</h2>
+## Pages
 
-<div dir="ltr">
-Section | Covers
--- | --
-A. Overview | Goals, features, target users, tech stack
-B. Architecture | System diagram, FlutterFlow frontend, Firebase backend
-C. UX Flow | Wireframes and screen flow, including the Golden Path
-D. Database Schema | Firestore collections, fields, relationships, JSON Schema
-E. Metrics | HEART framework and how each metric is collected
-F. API Documentation | Firebase APIs, Cloud Functions, request/response formats, authentication
-G. Backend Services | Auth, Cloud Functions, Security Rules, Analytics, A/B Testing, Remote Config, FCM
+| Section | Covers |
+|---|---|
+| [A. Overview](Overview) | Goals, features, target users, tech stack |
+| [B. Architecture](Architecture) | System diagram, FlutterFlow frontend, Firebase backend |
+| [C. UX Flow](UX-Flow) | Wireframes and screen flow, including the Golden Path |
+| [D. Database Schema](Database-Schema) | Firestore collections, fields, relationships, JSON Schema |
+| [E. Metrics](Metrics) | HEART framework and how each metric is collected |
+| [F. API Documentation](API-Documentation) | Firebase APIs, Cloud Functions, request/response formats, authentication |
+| [G. Backend Services](Backend-Services) | Auth, Cloud Functions, Security Rules, Analytics, A/B Testing, Remote Config, FCM |
 
-</div>
-
-<h2 dir="ltr">Repository</h2>
-
-<p dir="ltr" style=""><a href="https://github.com/dcdjr/ShiftCover">github.com/dcdjr/ShiftCover</a></p><!--EndFragment-->
-</body>
-</html>ShiftCover Developer Wiki
-
-Developer documentation for ShiftCover, a mobile app that helps shift workers find coverage fast: post a shift, notify coworkers, and get manager approval in one place.
-
-Pages
-Section	Covers
-A. Overview	Goals, features, target users, tech stack
-B. Architecture	System diagram, FlutterFlow frontend, Firebase backend
-C. UX Flow	Wireframes and screen flow, including the Golden Path
-D. Database Schema	Firestore collections, fields, relationships, JSON Schema
-E. Metrics	HEART framework and how each metric is collected
-F. API Documentation	Firebase APIs, Cloud Functions, request/response formats, authentication
-G. Backend Services	Auth, Cloud Functions, Security Rules, Analytics, A/B Testing, Remote Config, FCM
-Repository
+## Repository
 
 [github.com/dcdjr/ShiftCover](https://github.com/dcdjr/ShiftCover)
