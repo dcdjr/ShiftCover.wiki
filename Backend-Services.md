@@ -73,21 +73,103 @@ Firestore rules are managed in **Firebase Console > Firestore Database > Rules**
  
 ### Firestore Rules Summary
  
-<!-- Check this table against the live rules below -->
+The rules follow one idea: the app can **read** what a user's workplace role allows, but workplace data is only **written** by the `shiftCoverWorkplace` function, which runs with admin access and skips the rules.
  
 | Collection | Read | Write from the app |
 |---|---|---|
 | `users/{uid}` | The owner only | The owner only |
-| `workplaces`, `workplace_members`, `shifts`, `coverage_requests` | Signed-in members of the same workplace | None. Changes go through `shiftCoverWorkplace` |
-| `notifications` | The recipient only | The recipient can change `read` only. Create and delete are blocked |
-| `nps_responses/{uid}` | The owner only | The owner only |
+| `workplace_members/{uid}` | Your own membership; managers can read and list their workplace's members | None (server only) |
+| `workplaces/{id}` | Active members of that workplace | None (server only) |
+| `workplace_invites` | Nobody | None (server only) |
+| `shifts` | The assigned employee, or a manager of the workplace | None (server only) |
+| `coverage_requests` | Active members of the same workplace. Requests without a `workplaceId` are denied | None (server only) |
+| `notifications` | The recipient only | The recipient can update their own (used to mark as read). Create and delete are blocked |
+| `nps_responses/{uid}` | The owner only | The owner only, with exactly `user_id`, `score` (whole number 0-10), `role` (must match their real workplace role), and a server `timestamp` |
+| Any other collection | Only the FlutterFlow test account (`firebase@flutterflow.io`). The temporary open window ended on Nov 22, 2026 | Same |
+ 
+Helper functions in the rules:
+ 
+- `coworker(w)`: the user is signed in and is an **active** `employee` or `manager` of workplace `w`
+- `manager(w)`: `coworker(w)` and the role is `manager`
+- `surveyRole()`: the role an NPS answer must be saved with
+- `validProfile(d)`: profile checks (name up to 80 characters, job role up to 60). Defined but not used by any rule yet
  
 ### Current Firestore Rules
  
-<!-- PLACEHOLDER: paste the live rules from Firebase Console > Firestore Database > Rules -->
- 
 ```js
-[PASTE THE CURRENT RULES FROM THE FIREBASE CONSOLE HERE]
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /notifications/{document} {
+      allow create: if false;
+      allow read: if resource.data.recipient == /databases/$(database)/documents/users/$(request.auth.uid);
+      allow write: if resource.data.recipient == /databases/$(database)/documents/users/$(request.auth.uid);
+      allow delete: if false;
+    }
+    function signedIn() { return request.auth != null; }
+    function membership() { return get(/databases/$(database)/documents/workplace_members/$(request.auth.uid)).data; }
+    function coworker(w) {
+      return signedIn() && w is string && membership().active == true
+        && membership().workplaceId == w && membership().role in ['employee', 'manager'];
+    }
+    function manager(w) { return coworker(w) && membership().role == 'manager'; }
+    function surveyRole() {
+      return exists(/databases/$(database)/documents/workplace_members/$(request.auth.uid))
+        && membership().active == true && membership().role == 'manager' ? 'manager' : 'employee';
+    }
+    function validProfile(d) {
+      return d.displayName is string && d.displayName.size() <= 80
+        && d.jobRole is string && d.jobRole.size() <= 60
+        && d.get('photoURL','') is string && d.get('photoURL','').size() <= 2048
+        && d.profileComplete is bool
+        && (!d.profileComplete || (d.displayName.size() > 0 && d.jobRole.size() > 0));
+    }
+    match /users/{document} {
+      allow create: if request.auth.uid == document;
+      allow read: if request.auth.uid == document;
+      allow write: if request.auth.uid == document;
+      allow delete: if request.auth.uid == document;
+    }
+    match /workplace_members/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || manager(resource.data.workplaceId));
+      allow list: if manager(resource.data.workplaceId);
+      allow write: if false;
+    }
+    match /workplaces/{id} {
+      allow read: if coworker(id);
+      allow write: if false;
+    }
+    match /workplace_invites/{id} { allow read, write: if false; }
+    match /shifts/{id} {
+      allow read: if coworker(resource.data.workplaceId)
+        && (resource.data.assigneeUid == request.auth.uid || manager(resource.data.workplaceId));
+      allow write: if false;
+    }
+    match /coverage_requests/{id} {
+      // Missing workplaceId is deliberately denied. Legacy records are quarantined in place.
+      // Every active member is eligible for coverage; profile job titles are descriptive.
+      allow read: if coworker(resource.data.workplaceId);
+      allow write: if false;
+    }
+    match /nps_responses/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['user_id','score','role','timestamp'])
+        && request.resource.data.user_id == uid
+        && request.resource.data.score is int && request.resource.data.score >= 0 && request.resource.data.score <= 10
+        && request.resource.data.role == surveyRole()
+        && request.resource.data.timestamp == request.time;
+    }
+    // Preserve the current unrelated-collection policy. Never let it overlap
+    // with the server-owned workplace records or protected profiles/metrics.
+    match /{collection}/{document=**} {
+      allow read, write: if !(collection in ['users', 'coverage_requests', 'nps_responses',
+          'workplace_members', 'workplaces', 'workplace_invites', 'shifts'])
+        && ((signedIn() && request.auth.token.get('email', '').matches('firebase@flutterflow.io'))
+          || request.time < timestamp.date(2026, 11, 22));
+    }
+  }
+}
 ```
  
 ### Storage Rules
