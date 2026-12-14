@@ -93,6 +93,7 @@ erDiagram
 | `coverage_requests` | Auto ID | One request to cover a shift | `shiftCoverWorkplace`; warning flags by `coverageTimeChecks` |
 | `notifications` | `{event}_{uid}` | One in-app notification for one user | `onCoverageRequestWrite`, `coverageTimeChecks`; `read` by the user |
 | `nps_responses` | User's `uid` | One user's latest NPS answer | `NpsSurveyButton` |
+| `workplace_invites` | Auto ID | One single-use invite code (expires in 7 days) | `shiftCoverWorkplace` only. The app can't read it |
 | `users/{uid}/fcm_tokens` | Auto ID | One device token for push notifications | FlutterFlow (`addFcmToken`) |
 | `ff_push_notifications` | Auto ID | One queued push notification | Notification functions; sent by FlutterFlow's `sendPushNotificationsTrigger` |
  
@@ -161,7 +162,7 @@ erDiagram
 | `claimedByUid`, `claimedByName`, `claimedAt` | String, String, Timestamp | Claimed | Coworker who claimed it |
 | `reviewedByUid`, `reviewedByName`, `reviewedAt` | String, String, Timestamp | Approved or rejected | Manager who reviewed it |
 | `withdrawnAt` | Timestamp | Withdrawn | When the requester withdrew it |
-| `warned24h`, `warned2h`, `approvalReminderSent` | Boolean | `coverageTimeChecks` | Make sure each warning is sent only once |
+| `warned24h`, `warned2h`, `approvalReminderSent`, `reminderSent` | Boolean | `coverageTimeChecks` | Make sure each warning is sent only once |
  
 A request whose shift has already started shows as **Expired** in the app. That label is calculated in the app and is not stored as a status.
  
@@ -294,7 +295,8 @@ Following the 305Soft standard, the main collections are defined in JSON Schema 
     "withdrawnAt": { "type": "string", "format": "date-time" },
     "warned24h": { "type": "boolean" },
     "warned2h": { "type": "boolean" },
-    "approvalReminderSent": { "type": "boolean" }
+    "approvalReminderSent": { "type": "boolean" },
+    "reminderSent": { "type": "boolean" }
   },
   "required": ["workplaceId", "shiftId", "requesterUid", "requesterName", "jobRole", "startAt", "endAt", "status", "createdAt"]
 }
