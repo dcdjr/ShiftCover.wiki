@@ -1,77 +1,92 @@
 # B. Architecture
-
+ 
 ## Purpose
-
-This page describes how ShiftCover is built: a Flutter app made in FlutterFlow on the frontend, and Firebase services as the backend. Most of the app's logic lives in custom code inside the FlutterFlow project.
-
+ 
+This page describes how ShiftCover is built: a Flutter app made in FlutterFlow on the frontend, and Firebase services as the backend. Pages and layout come from FlutterFlow. The coverage, workplace, and notification logic lives in custom code and Cloud Functions.
+ 
 ## Architecture Diagram
-
-ShiftCover is serverless. The app talks directly to Firebase through the Firebase SDKs. There is no custom web server or REST API.
-
+ 
+ShiftCover is serverless. The app talks to Firebase through the Firebase SDKs and calls Cloud Functions for any action that changes workplace data. There is no custom web server or REST API.
+ 
 ```mermaid
 flowchart LR
     subgraph App["Flutter App (FlutterFlow)"]
-        Pages[10 Pages]
+        Pages[11 Pages]
         Comp[Components<br/>Button, TopBar, SectionHeader,<br/>EmployeeBottomNav, ManagerBottomNav]
-        AuthFlow[Custom Action<br/>shiftCoverAuthFlow]
-        Widgets[Custom Widgets<br/>CoverageRequestForm<br/>CoverageRequestFeed<br/>CoverageNavigation]
+        Actions[Custom Actions<br/>shiftCoverAuthFlow<br/>markAllNotificationsRead<br/>closeCoveragePage]
+        Widgets[Custom Widgets<br/>WorkplaceHub, CoverageRequestForm,<br/>CoverageRequestFeed, CoverageNavigation,<br/>WorkplaceSummary, PushNotificationsSwitch,<br/>NpsSurveyButton]
+        Ad[AdMob Banner]
     end
-
+ 
     subgraph Firebase["Firebase Backend"]
         Auth[Firebase Authentication]
-        Users[(Firestore: users)]
-        Reqs[(Firestore: coverage_requests)]
+        DB[(Cloud Firestore<br/>users, workplaces,<br/>workplace_members, shifts,<br/>coverage_requests, notifications,<br/>nps_responses)]
         Storage[(Firebase Storage)]
-        RC[Remote Config]
+        Callable[Callable Functions<br/>shiftCoverWorkplace<br/>shiftCoverRecommendations]
+        Triggers[Triggered Functions<br/>onCoverageRequestWrite<br/>coverageTimeChecks every 15 min<br/>onUserDeleted]
+        FCM[Cloud Messaging]
+        RC[Remote Config + A/B Testing]
         GA[Analytics]
-        CF[Cloud Function<br/>onUserDeleted]
     end
-
+ 
+    AdMob[Google AdMob]
+ 
     Pages --> Comp
-    Pages --> AuthFlow
+    Pages --> Actions
     Pages --> Widgets
-    AuthFlow -- sign up / log in / reset / log out --> Auth
-    AuthFlow -- create & update profile --> Users
-    AuthFlow -- upload photo --> Storage
-    Widgets -- post, claim, approve, real-time streams --> Reqs
-    Widgets -- read profile --> Users
-    Widgets -- manager claim on ID token --> Auth
+    Pages --> Ad
+    Actions -- sign up / log in / reset / log out --> Auth
+    Actions -- profile, mark notifications read --> DB
+    Actions -- upload photo --> Storage
+    Widgets -- real-time reads --> DB
+    Widgets -- create/join workplace, invite,<br/>assign, request, claim, approve --> Callable
+    Widgets -- recommend coworkers --> Callable
+    Callable -- validated writes --> DB
+    DB -- coverage request changes --> Triggers
+    Triggers -- notifications + push --> DB
+    Triggers --> FCM
     Pages -- cta_text --> RC
-    Pages -- automatic events --> GA
-    Auth -- account deleted --> CF
-    CF -- delete users/uid --> Users
+    Pages -- events --> GA
+    Ad --> AdMob
 ```
-
-<!-- Optional: export this diagram as an image and embed it:
-![ShiftCover Architecture](images/architecture.png) -->
-
+ 
 ## Frontend Architecture
-
-The frontend is a Flutter app generated and edited in **FlutterFlow**. FlutterFlow handles pages, layout, and routing. The coverage features and all auth logic are written as custom Dart code inside the project.
-
+ 
+The frontend is a Flutter app generated and edited in **FlutterFlow**. FlutterFlow handles pages, layout, routing, and push notification setup. The workplace and coverage features are custom Dart widgets that call Cloud Functions.
+ 
+### Environments
+ 
+The FlutterFlow project has two Dev Environments, **Development** and **Production**. The `debugMode` environment value is `true` in Development and `false` in Production. Releases are built from Production.
+ 
 ### Structure
-
+ 
 | Part | What it contains |
 |---|---|
-| **Pages (10)** | Login, Signup, ProfileSetup, HomePage, MyShifts, OpenShifts, RequestCoverage, RequestStatus, ManagerApprovals, Profile (see [UX Flow](UX-Flow)) |
-| **Routing** | `/` opens MyShifts if signed in, otherwise Login. Pages that require login send signed-out users to Login |
-| **Custom action** | `shiftCoverAuthFlow` handles every auth and profile operation |
-| **Custom widgets** | `CoverageRequestForm`, `CoverageRequestFeed`, `CoverageNavigation` handle the coverage features |
-| **Components** | Reusable UI pieces (see below) |
-| **State** | No App State. `profileRefresh` (Boolean) Page State on Profile and ProfileSetup, used to refresh the avatar after a photo upload |
-
+| **Pages (11)** | Login, Signup, ProfileSetup, HomePage, MyShifts, OpenShifts, RequestCoverage, RequestStatus, ManagerApprovals, Notifications, Profile (see [UX Flow](UX-Flow)) |
+| **Routing** | `/` opens MyShifts if signed in, otherwise Login. HomePage redirects to MyShifts on load. Pages that require login send signed-out users to Login |
+| **Custom actions** | `shiftCoverAuthFlow`, `markAllNotificationsRead`, `closeCoveragePage` |
+| **Custom widgets** | Seven widgets for workplaces, coverage, navigation, notifications, and NPS (below) |
+| **Components** | Reusable UI pieces (below) |
+| **Push notifications** | FlutterFlow push notifications, with `PushNotificationsHandler` wrapping each page so a tapped push opens RequestStatus |
+ 
 ### Custom Code
-
+ 
 | Name | Type | Responsibility |
 |---|---|---|
-| `shiftCoverAuthFlow` | Custom action | Sign up, log in, password reset, log out, profile setup and edits, photo upload, and routing to HomePage, ProfileSetup, or Login |
-| `CoverageRequestForm` | Custom widget | Form for date, start time, end time, job role, and note. Creates a `coverage_requests` document |
-| `CoverageRequestFeed` | Custom widget | Real-time list or detail of coverage requests with Claim, Approve, Reject, and View Status. Modes: `open`, `mine`, `manager`, `status` |
-| `CoverageNavigation` | Custom widget | Bottom tab bar. Adds the Approvals tab when the user has the `manager` custom claim |
+| `shiftCoverAuthFlow` | Custom action | Sign up, log in, password reset, log out, profile setup and edits, photo upload, and routing after login |
+| `markAllNotificationsRead` | Custom action | Marks every unread notification for the signed-in user as read, in batches of 400 |
+| `closeCoveragePage` | Custom action | Closes the Request Coverage page, or goes to MyShifts if there is no page to go back to |
+| `WorkplaceHub` | Custom widget | The main MyShifts content: create or join a workplace, invite coworkers, assign and cancel shifts, Upcoming and History tabs, team schedule toggle |
+| `CoverageRequestForm` | Custom widget | Pick one of your assigned shifts, add a note, see recommended coworkers, and post the request to the workplace or one coworker |
+| `CoverageRequestFeed` | Custom widget | Real-time list or detail of coverage requests with Claim, Approve, Reject, Withdraw, and View Status. Modes: `open`, `mine`, `manager`, `status` |
+| `CoverageNavigation` | Custom widget | Bottom tab bar. Shows the Approvals tab when the user is a manager in `workplace_members` |
+| `WorkplaceSummary` | Custom widget | Workplace name and the user's role on the Profile page |
+| `PushNotificationsSwitch` | Custom widget | Lets a user turn push notifications on or off (`users.notificationsEnabled`) |
+| `NpsSurveyButton` | Custom widget | Net Promoter Score survey (0-10), saved to `nps_responses` |
 | `signupError` | Custom function | Returns a validation message for sign up fields. Not currently called |
-
+ 
 ### Components in Use
-
+ 
 | Component | Used on |
 |---|---|
 | `Button` | Login, Signup, ProfileSetup, Profile |
@@ -79,33 +94,44 @@ The frontend is a Flutter app generated and edited in **FlutterFlow**. FlutterFl
 | `SectionHeader` | Profile |
 | `EmployeeBottomNav` | MyShifts, OpenShifts, RequestCoverage, RequestStatus, Profile |
 | `ManagerBottomNav` | ManagerApprovals |
+| `NotificationsEmpty` | Notifications (empty state) |
 | `NavItem`, `TabItem` | Only inside other components |
-
-Fourteen other components (for example `ApprovalCard`, `ShiftCard`, `RequestTracker`, `StepIndicator`) exist in the project but are not placed on any page. They are left over from UI design work and can be removed or wired in later.
-
+ 
+Other components (for example `ApprovalCard`, `ShiftCard`, `RequestTracker`, `StepIndicator`) exist in the project but are not placed on any page. They are left over from UI design work.
+ 
 ### Libraries Used
-
+ 
 | Package | Purpose |
 |---|---|
 | `firebase_core`, `firebase_auth` | Firebase setup and authentication |
-| `cloud_firestore` | Reading and writing `users` and `coverage_requests` |
-| `firebase_storage` | Uploading profile photos (added as a custom dependency) |
-| `image_picker` | Picking a profile photo from the gallery (added as a custom dependency) |
-| `firebase_analytics` | Automatic analytics events |
+| `cloud_firestore` | Real-time reads of workplace, shift, request, and notification data |
+| `cloud_functions` | Calling `shiftCoverWorkplace` and `shiftCoverRecommendations` |
+| `firebase_messaging` | Push notifications |
+| `firebase_storage`, `image_picker` | Picking and uploading profile photos |
+| `firebase_analytics` | Automatic and custom analytics events |
 | `firebase_remote_config` | Loading `cta_text` for the Signup button |
+| `google_mobile_ads` | AdMob banner on MyShifts |
 | `go_router` | Page routing |
 | `cached_network_image` | Displaying profile photos |
 | `google_fonts` | Typography |
-
+ 
 ## Backend Architecture
-
+ 
 ShiftCover uses Firebase as a Backend-as-a-Service. Each service is described on the [Backend Services](Backend-Services) page.
-
+ 
 | Component | Role in ShiftCover |
 |---|---|
-| **Server** | None. Logic runs in the app's custom code and in one Cloud Function |
-| **Database** | Cloud Firestore with two collections, `users` and `coverage_requests` (see [Database Schema](Database-Schema)) |
-| **Authentication** | Firebase Authentication with email and password. Manager access uses a `manager` custom claim on the ID token |
+| **Server** | None. Server logic runs in Cloud Functions |
+| **Database** | Cloud Firestore with seven collections (see [Database Schema](Database-Schema)) |
+| **Authentication** | Firebase Authentication with email and password |
+| **Access control** | A user's workplace and role (`employee` or `manager`) come from `workplace_members`. Managers can only act on their own workplace |
 | **Storage** | Firebase Storage holds profile photos at `users/{uid}/uploads/` |
-| **Cloud Functions** | `onUserDeleted` removes a user's Firestore document when their account is deleted |
-| **Third-party services** | Firebase Analytics and Remote Config |
+| **Cloud Functions** | Callable functions for workplace actions and recommendations; triggers for notifications, unclaimed-shift warnings, and account cleanup |
+| **Messaging** | Firebase Cloud Messaging sends push notifications queued in `ff_push_notifications` |
+| **Third-party services** | Google AdMob, Firebase Analytics, Remote Config, A/B Testing |
+ 
+## Screenshots
+ 
+<!-- PLACEHOLDER: add a screenshot of the FlutterFlow page list or widget tree once the final app pictures are ready -->
+![FlutterFlow project structure](images/flutterflow-structure.png)
+ 
