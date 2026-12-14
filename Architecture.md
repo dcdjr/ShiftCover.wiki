@@ -122,7 +122,7 @@ ShiftCover uses Firebase as a Backend-as-a-Service. Each service is described on
 | Component | Role in ShiftCover |
 |---|---|
 | **Server** | None. Server logic runs in Cloud Functions |
-| **Database** | Cloud Firestore with seven collections (see [Database Schema](Database-Schema)) |
+| **Database** | Cloud Firestore with eight collections, including the server-only `workplace_invites` (see [Database Schema](Database-Schema)) |
 | **Authentication** | Firebase Authentication with email and password |
 | **Access control** | A user's workplace and role (`employee` or `manager`) come from `workplace_members`. Managers can only act on their own workplace |
 | **Storage** | Firebase Storage holds profile photos at `users/{uid}/uploads/` |
