@@ -1,11 +1,11 @@
 # D. Database Schema
- 
+
 ## Purpose
- 
+
 This page documents ShiftCover's Cloud Firestore database: its collections, the fields in each document, and how the collections relate.
- 
+
 ## Database Diagram
- 
+
 ```mermaid
 erDiagram
     users ||--o| workplace_members : "has membership (uid)"
@@ -18,7 +18,7 @@ erDiagram
     users ||--o{ notifications : "receives (recipient)"
     coverage_requests ||--o{ notifications : "about (requestId)"
     users ||--o| nps_responses : "answers (user_id)"
- 
+
     users {
         string uid PK
         string email
@@ -81,9 +81,9 @@ erDiagram
         timestamp timestamp
     }
 ```
- 
+
 ## Collections and Documents
- 
+
 | Collection | Document ID | One document represents | Written by |
 |---|---|---|---|
 | `users` | Firebase Auth `uid` | One registered user | `shiftCoverAuthFlow`, `PushNotificationsSwitch` |
@@ -96,15 +96,15 @@ erDiagram
 | `workplace_invites` | Auto ID | One single-use invite code (expires in 7 days) | `shiftCoverWorkplace` only. The app can't read it |
 | `users/{uid}/fcm_tokens` | Auto ID | One device token for push notifications | FlutterFlow (`addFcmToken`) |
 | `ff_push_notifications` | Auto ID | One queued push notification | Notification functions; sent by FlutterFlow's `sendPushNotificationsTrigger` |
- 
+
 - Collections link by **uid and ID strings**, except `notifications.recipient`, which is a document reference to `users/{uid}`.
 - The app reads data in real time but never writes workplace, shift, or request data directly. Every change goes through the `shiftCoverWorkplace` callable function, which checks membership and role first.
 - Each user belongs to at most one workplace, because the `workplace_members` document ID is the user's `uid`.
- 
+
 ## Fields and Data Types
- 
+
 ### `users`
- 
+
 | Field | Type | Set by | Description |
 |---|---|---|---|
 | `uid` | String | `shiftCoverAuthFlow` | Firebase Auth user ID (same as the document ID) |
@@ -116,15 +116,15 @@ erDiagram
 | `notificationsEnabled` | Boolean | `PushNotificationsSwitch` | `false` stops push notifications. In-app notifications are still created |
 | `created_time` | DateTime | `shiftCoverAuthFlow` | Account creation time |
 | `role`, `companyID`, `phone_number`, `workplaceConnection` | String | Not used | Older fields from before workplaces were built |
- 
+
 ### `workplaces`
- 
+
 | Field | Type | Description |
 |---|---|---|
 | `name` | String | Workplace name, entered by the manager who creates it |
- 
+
 ### `workplace_members`
- 
+
 | Field | Type | Description |
 |---|---|---|
 | `uid` | String | The member's uid (same as the document ID) |
@@ -132,9 +132,9 @@ erDiagram
 | `role` | String | `employee` or `manager`. Controls manager access across the app |
 | `active` | Boolean | `false` removes access without deleting the record |
 | `jobRole` | String | Job title used to match shifts and notifications |
- 
+
 ### `shifts`
- 
+
 | Field | Type | Description |
 |---|---|---|
 | `workplaceId` | String | Workplace the shift belongs to |
@@ -146,9 +146,9 @@ erDiagram
 | `activeRequestId` | String | Coverage request in progress for this shift, if any |
 | `lastCoverageRequestId` | String | Most recent coverage request for this shift |
 | `canceledAt`, `canceledByName`, `cancellationReason` | Timestamp, String, String | Set when a manager cancels the shift |
- 
+
 ### `coverage_requests`
- 
+
 | Field | Type | Set when | Description |
 |---|---|---|---|
 | `workplaceId` | String | Posted | Workplace the request belongs to. Only its members can see it |
@@ -163,11 +163,11 @@ erDiagram
 | `reviewedByUid`, `reviewedByName`, `reviewedAt` | String, String, Timestamp | Approved or rejected | Manager who reviewed it |
 | `withdrawnAt` | Timestamp | Withdrawn | When the requester withdrew it |
 | `warned24h`, `warned2h`, `approvalReminderSent`, `reminderSent` | Boolean | `coverageTimeChecks` | Make sure each warning is sent only once |
- 
+
 A request whose shift has already started shows as **Expired** in the app. That label is calculated in the app and is not stored as a status.
- 
+
 ### `notifications`
- 
+
 | Field | Type | Description |
 |---|---|---|
 | `recipient` | Reference | `users/{uid}` of the person who gets it |
@@ -176,18 +176,18 @@ A request whose shift has already started shows as **Expired** in the app. That 
 | `requestId`, `requestRef` | String, Reference | The coverage request it is about. Tapping it opens RequestStatus |
 | `read` | Boolean | `false` until opened or marked read |
 | `createdAt` | Timestamp (server) | Used to sort newest first |
- 
+
 ### `nps_responses`
- 
+
 | Field | Type | Description |
 |---|---|---|
 | `user_id` | String | The user's uid (same as the document ID) |
 | `score` | Number | 0-10 answer to "How likely are you to recommend ShiftCover?" |
 | `role` | String | `employee` or `manager` at the time of the answer |
 | `timestamp` | Timestamp (server) | When the answer was saved |
- 
+
 ### Status Lifecycle
- 
+
 ```mermaid
 stateDiagram-v2
     [*] --> open: Employee requests coverage
@@ -199,29 +199,29 @@ stateDiagram-v2
     rejected --> [*]
     withdrawn --> [*]
 ```
- 
+
 ### Relationships
- 
+
 - One **workplace** has many members, shifts, and coverage requests.
 - One **user** has at most one workplace membership.
 - One **shift** can have many coverage requests over time, but only one active at a time (`activeRequestId`).
 - One **coverage request** can create many notifications, one per recipient per event.
 - Names are copied into shifts and requests so lists don't need to read `users` for every card.
- 
+
 ### Indexes
- 
+
 | Collection | Fields | Used by |
 |---|---|---|
 | `notifications` | `recipient` ascending, `createdAt` descending | Notifications page |
- 
+
 Other queries filter by `workplaceId` plus `status` or `assigneeUid`. Firestore shows a link to create any missing composite index in the error message.
- 
+
 ## JSON Schema
- 
+
 Following the 305Soft standard, the main collections are defined in JSON Schema (draft 2020-12). Timestamps are written as ISO 8601 date-time strings.
- 
+
 ### `workplace_members`
- 
+
 ```json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -238,9 +238,9 @@ Following the 305Soft standard, the main collections are defined in JSON Schema 
   "required": ["uid", "workplaceId", "role", "active"]
 }
 ```
- 
+
 ### `shifts`
- 
+
 ```json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -266,9 +266,9 @@ Following the 305Soft standard, the main collections are defined in JSON Schema 
   "required": ["workplaceId", "assigneeUid", "jobRole", "startAt", "endAt"]
 }
 ```
- 
+
 ### `coverage_requests`
- 
+
 ```json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -301,9 +301,9 @@ Following the 305Soft standard, the main collections are defined in JSON Schema 
   "required": ["workplaceId", "shiftId", "requesterUid", "requesterName", "jobRole", "startAt", "endAt", "status", "createdAt"]
 }
 ```
- 
+
 ### `notifications`
- 
+
 ```json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -322,9 +322,9 @@ Following the 305Soft standard, the main collections are defined in JSON Schema 
   "required": ["recipient", "type", "title", "body", "requestId", "read", "createdAt"]
 }
 ```
- 
+
 ### `nps_responses`
- 
+
 ```json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -340,9 +340,8 @@ Following the 305Soft standard, the main collections are defined in JSON Schema 
   "required": ["user_id", "score", "role", "timestamp"]
 }
 ```
- 
+
 ## Screenshots
- 
+
 <!-- PLACEHOLDER: add a screenshot of the Firestore Data tab showing the collections -->
 ![Firestore collections](images/firestore-collections.png)
- 

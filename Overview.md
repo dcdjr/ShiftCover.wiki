@@ -40,7 +40,7 @@ Our user research survey (72 respondents) found that 77.8% of shift workers need
 | Workplaces | US9 | MyShifts | A manager creates a workplace and invites coworkers with one-time invite codes (expire in 7 days). Employees join with a code |
 | Shift schedule | US9 | MyShifts | Managers assign shifts to employees. Employees see Upcoming and History tabs for their own shifts |
 | Request coverage | US4 (Golden Path) | RequestCoverage | Pick one of your assigned shifts, add a note, and post it to the workplace or to one coworker |
-| Recommended coworkers | US5 | RequestCoverage | Ranks eligible coworkers by qualifications, availability, conflicts, and hours, with AI-assisted explanations |
+| Recommended coworkers | US5 (planned) | RequestCoverage | Will rank eligible coworkers by qualifications, availability, conflicts, and hours, with AI-assisted explanations. The button is in the app, but the `shiftCoverRecommendations` function is not deployed yet |
 | Open shifts | US4 | OpenShifts | Real-time list of coworkers' open requests, with **Claim Shift** |
 | Request tracker | US4 | RequestStatus | Status of a single request. The requester can withdraw an open request |
 | Manager approvals | US8 | ManagerApprovals | Managers approve or reject claimed shifts |
